@@ -7,8 +7,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from tests.conftest import TempGitRepo
 
+from tests.conftest import TempGitRepo
 from teststamp.errors import StampFormatError
 from teststamp.git_ops import SubprocessGitClient
 from teststamp.models import DEFAULT_NOTES_REF, EnvironmentSnapshot, NoteEnvelope, StampRecord
