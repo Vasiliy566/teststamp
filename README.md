@@ -1,5 +1,10 @@
 # teststamp
 
+[![PyPI version](https://img.shields.io/pypi/v/teststamp.svg)](https://pypi.org/project/teststamp/)
+[![Python versions](https://img.shields.io/pypi/pyversions/teststamp.svg)](https://pypi.org/project/teststamp/)
+[![CI](https://github.com/Vasiliy566/teststamp/actions/workflows/ci.yml/badge.svg)](https://github.com/Vasiliy566/teststamp/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Vasiliy566/teststamp/blob/main/LICENSE)
+
 **Agent-first test attestation via `git notes`.**  
 Run tests once locally (or inside a CI-matching Docker container), stamp the clean commit in `refs/notes/teststamp`, and let CI skip redundant runs on feature branches — while **always** running the full suite on `main`/`master`.
 
