@@ -66,6 +66,9 @@ def test_parse_runtime_probe_output() -> None:
     assert py_ver == "3.11.11"
 
 
+_PREFERRED_LOCAL_IMAGE_PREFIXES = ("python:", "alpine:", "debian:", "ubuntu:", "busybox:")
+
+
 def _find_local_docker_image() -> str | None:
     if shutil.which("docker") is None:
         return None
@@ -79,7 +82,11 @@ def _find_local_docker_image() -> str | None:
         return None
     for line in proc.stdout.splitlines():
         candidate = line.strip()
-        if candidate and "<none>" not in candidate:
+        if (
+            candidate
+            and "<none>" not in candidate
+            and candidate.startswith(_PREFERRED_LOCAL_IMAGE_PREFIXES)
+        ):
             return candidate
     return None
 
@@ -87,9 +94,12 @@ def _find_local_docker_image() -> str | None:
 def test_docker_runner_live_smoke_if_local_image_available(tmp_path: Path) -> None:
     image = _find_local_docker_image()
     if image is None:
-        pytest.skip("No local Docker daemon or cached image available")
+        pytest.skip("No local POSIX base Docker image cached")
 
-    (tmp_path / "pyproject.toml").write_text("[project]\nname='smoke'\n", encoding="utf-8")
+    tmp_path.chmod(0o755)
+    lock = tmp_path / "pyproject.toml"
+    lock.write_text("[project]\nname='smoke'\n", encoding="utf-8")
+    lock.chmod(0o644)
     runner = SubprocessDockerRunner()
     outcome = runner.run(
         ContainerRunSpec(

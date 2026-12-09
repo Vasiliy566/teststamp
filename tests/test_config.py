@@ -74,7 +74,19 @@ def test_load_config_rejects_unknown_keys(tmp_path: Path) -> None:
         load_config(tmp_path)
 
 
-def test_ci_environment_detection_github_and_gitlab() -> None:
+def test_ci_environment_detection_github_and_gitlab(monkeypatch: pytest.MonkeyPatch) -> None:
+    for var in (
+        "CI",
+        "GITHUB_ACTIONS",
+        "GITHUB_REF_NAME",
+        "GITHUB_HEAD_REF",
+        "GITHUB_BASE_REF",
+        "GITLAB_CI",
+        "CI_COMMIT_BRANCH",
+        "CI_MERGE_REQUEST_SOURCE_BRANCH_NAME",
+    ):
+        monkeypatch.delenv(var, raising=False)
+
     gh_pr = CiEnvironmentSettings(
         github_actions="true",
         github_ref_name="123/merge",

@@ -3,17 +3,32 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 from tests.conftest import TempGitRepo
 
+_CI_ENV_VARS = (
+    "CI",
+    "GITHUB_ACTIONS",
+    "GITHUB_REF_NAME",
+    "GITHUB_HEAD_REF",
+    "GITHUB_BASE_REF",
+    "GITLAB_CI",
+    "CI_COMMIT_BRANCH",
+    "CI_MERGE_REQUEST_SOURCE_BRANCH_NAME",
+    "TESTSTAMP_IGNORE",
+)
+
 
 def _run_cli(cwd: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    env = {k: v for k, v in os.environ.items() if k not in _CI_ENV_VARS}
     return subprocess.run(
         (sys.executable, "-m", "teststamp.cli", *args),
         cwd=cwd,
+        env=env,
         capture_output=True,
         text=True,
         check=False,
